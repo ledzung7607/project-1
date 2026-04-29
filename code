@@ -1,0 +1,206 @@
+!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GRAY - Siêu Xe Giá Bình Dân</title>
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <style>
+        :root {
+            --bg-main: #0a0a0a;
+            --bg-panel: #1a1a1a;
+            --text-white: #ffffff;
+            --text-gold: #d4af37;
+        }
+
+        body { 
+            background-color: var(--bg-main); 
+            color: var(--text-white); 
+            font-family: 'Arial', sans-serif; 
+            margin: 0; padding: 0; 
+            display: flex; flex-direction: column;
+            height: 100vh; overflow: hidden;
+        }
+
+        .header { text-align: center; padding: 10px 0; }
+        .header h1 { color: var(--text-gold); margin: 0; font-size: 26px; letter-spacing: 2px;}
+        .header p { color: var(--text-white); margin: 5px 0 0 0; font-size: 11px; font-weight: bold;}
+
+        .main-frame { display: flex; flex-grow: 1; padding: 10px 15px 15px 15px; gap: 15px; }
+        .map-container { flex-grow: 1; border-radius: 10px; overflow: hidden; border: 1px solid #333; }
+        #map { height: 100%; width: 100%; }
+
+        .right-panel { 
+            width: 400px; background-color: var(--bg-panel); 
+            padding: 20px; border-radius: 10px; overflow-y: auto;
+        }
+
+        .section-title { color: var(--text-gold); font-size: 14px; font-weight: bold; text-align: center; margin: 15px 0 5px 0; }
+        .form-group { margin-bottom: 15px; position: relative;}
+        label { display: block; font-size: 12px; margin-bottom: 5px; }
+        
+        input[type="text"], select { 
+            width: 100%; padding: 10px; background-color: var(--bg-main); 
+            border: 1px solid #333; color: var(--text-white); border-radius: 4px; outline: none;
+        }
+        
+        input[type="range"] { width: 100%; accent-color: var(--text-gold); cursor: pointer; }
+
+        .suggest-box {
+            position: absolute; width: 100%; background-color: #222; 
+            border: 1px solid var(--text-gold); max-height: 150px; overflow-y: auto; z-index: 2000; display: none;
+        }
+        .suggest-item { padding: 8px 10px; font-size: 12px; cursor: pointer; border-bottom: 1px solid #333; }
+        .suggest-item:hover { background-color: var(--text-gold); color: #000; }
+
+        button { 
+            width: 100%; padding: 12px; border: none; font-weight: bold; 
+            cursor: pointer; border-radius: 4px; transition: 0.3s; 
+        }
+        .btn-find { background-color: var(--text-gold); color: black; margin-top: 15px; }
+        .btn-calc { background-color: #333333; color: var(--text-gold); margin-top: 10px; }
+
+        .status { text-align: center; font-size: 12px; color: #00ff00; margin: 10px 0; }
+        .price { text-align: center; font-size: 18px; font-weight: bold; color: var(--text-gold); margin: 15px 0; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>G R A Y</h1>
+        <p>GO SMART • GO GRAY (BÌNH DÂN VERSION)</p>
+    </div>
+
+    <div class="main-frame">
+        <div class="map-container">
+            <div id="map"></div>
+        </div>
+
+        <div class="right-panel">
+            <div class="section-title">✦ ĐỊA ĐIỂM ĐÓN TRẢ ✦</div>
+            <div class="form-group">
+                <label>Điểm đón:</label>
+                <input type="text" id="input_don" placeholder="Gõ địa chỉ đón..." onkeyup="onSearch('input_don', 'suggest_don', true)">
+                <div id="suggest_don" class="suggest-box"></div>
+            </div>
+            <div class="form-group">
+                <label>Điểm đến:</label>
+                <input type="text" id="input_den" placeholder="Gõ địa chỉ đến..." onkeyup="onSearch('input_den', 'suggest_den', false)">
+                <div id="suggest_den" class="suggest-box"></div>
+            </div>
+
+            <div class="form-group">
+                <label>HẠNG XE</label>
+                <select id="combo_xe">
+                    <option value="Rolls-Royce Phantom">Rolls-Royce Phantom</option>
+                    <option value="Mercedes-Maybach S680">Mercedes-Maybach S680</option>
+                    <option value="Bentley Mulsanne">Bentley Mulsanne</option>
+                </select>
+            </div>
+
+            <button class="btn-find" onclick="searchAndRoute()">TÌM ĐƯỜNG THỰC TẾ</button>
+
+            <div class="section-title" style="margin-top: 25px;">✦ ĐIỀU KIỆN VẬN HÀNH ✦</div>
+            <div class="form-group">
+                <label>Kẹt xe (0-10): <span id="val_ketxe">5</span></label>
+                <input type="range" id="sld_ketxe" min="0" max="10" value="5" oninput="document.getElementById('val_ketxe').innerText=this.value">
+            </div>
+            <div class="form-group">
+                <label>Thời tiết (0-10): <span id="val_thoitiet">2</span></label>
+                <input type="range" id="sld_thoitiet" min="0" max="10" value="2" oninput="document.getElementById('val_thoitiet').innerText=this.value">
+            </div>
+            <div class="form-group">
+                <label>Độ mệt mỏi tài xế (0-10): <span id="val_metmoi">0</span></label>
+                <input type="range" id="sld_metmoi" min="0" max="10" value="0" oninput="document.getElementById('val_metmoi').innerText=this.value">
+            </div>
+
+            <div class="status" id="lbl_info">Trạng thái: Sẵn sàng</div>
+            <div class="price" id="lbl_price">GIÁ DỰ KIẾN: 0 VNĐ</div>
+
+            <button class="btn-calc" onclick="calculateFare()">XÁC NHẬN & TÍNH PHÍ</button>
+        </div>
+    </div>
+
+    <script>
+        let distance_km = 0;
+        let coord_don = null;
+        let coord_den = null;
+        let routeLayer = null;
+        let markerDon = null;
+        let markerDen = null;
+
+        var map = L.map('map').setView([10.7769, 106.7009], 13);
+        L.tileLayer('https://mt0.google.com/vt/lyrs=m&hl=en&x={x}&y={y}&z={z}&s=Ga').addTo(map);
+
+        let debounceTimer;
+        function onSearch(inputId, suggestId, isDon) {
+            clearTimeout(debounceTimer);
+            let text = document.getElementById(inputId).value.trim();
+            let suggestBox = document.getElementById(suggestId);
+            if(text.length < 2) { suggestBox.style.display = 'none'; return; }
+
+            debounceTimer = setTimeout(() => {
+                fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(text)}&format=json&limit=5&countrycodes=vn`)
+                .then(res => res.json())
+                .then(data => {
+                    suggestBox.innerHTML = "";
+                    data.forEach(item => {
+                        let div = document.createElement('div');
+                        div.className = "suggest-item";
+                        div.innerText = item.display_name;
+                        div.onclick = () => {
+                            document.getElementById(inputId).value = item.display_name;
+                            suggestBox.style.display = 'none';
+                            if(isDon) coord_don = [parseFloat(item.lat), parseFloat(item.lon)];
+                            else coord_den = [parseFloat(item.lat), parseFloat(item.lon)];
+                        };
+                        suggestBox.appendChild(div);
+                    });
+                    suggestBox.style.display = 'block';
+                });
+            }, 1000);
+        }
+
+        function searchAndRoute() {
+            if(!coord_don || !coord_den) return alert("Vui lòng chọn địa điểm từ gợi ý!");
+            if(routeLayer) map.removeLayer(routeLayer);
+            
+            fetch(`https://router.project-osrm.org/route/v1/driving/${coord_don[1]},${coord_don[0]};${coord_den[1]},${coord_den[0]}?overview=full&geometries=geojson`)
+            .then(res => res.json())
+            .then(data => {
+                if(data.code === 'Ok') {
+                    distance_km = data.routes[0].distance / 1000;
+                    routeLayer = L.geoJSON(data.routes[0].geometry, {style: {color: '#d4af37', weight: 5}}).addTo(map);
+                    if(markerDon) map.removeLayer(markerDon);
+                    if(markerDen) map.removeLayer(markerDen);
+                    markerDon = L.marker(coord_don).addTo(map);
+                    markerDen = L.marker(coord_den).addTo(map);
+                    map.fitBounds(routeLayer.getBounds());
+                    document.getElementById('lbl_info').innerText = `Quãng đường: ${distance_km.toFixed(2)} km`;
+                    calculateFare();
+                }
+            });
+        }
+
+        function calculateFare() {
+            if(distance_km === 0) return;
+            let carType = document.getElementById('combo_xe').value;
+            
+            // Cấu hình giá bình dân 
+            let basePrices = {"Rolls-Royce Phantom": 25000, "Mercedes-Maybach S680": 15000, "Bentley Mulsanne": 20000};
+            let baseFare = basePrices[carType] || 15000;
+            let distanceFare = distance_km * 12000; // 12k/km 
+            
+            let trafficMulti = 1 + (document.getElementById('sld_ketxe').value * 0.02); 
+            let weatherMulti = 1 + (document.getElementById('sld_thoitiet').value * 0.01);
+            let fatigueMulti = 1 + (document.getElementById('sld_metmoi').value * 0.01);
+
+            let total = (baseFare + distanceFare) * trafficMulti * weatherMulti * fatigueMulti;
+            document.getElementById('lbl_price').innerText = `GIÁ BÌNH DÂN: ${Math.round(total).toLocaleString('vi-VN')} VNĐ`;
+        }
+    </script>
+</body>
+</html>
