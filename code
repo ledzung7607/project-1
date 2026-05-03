@@ -1,77 +1,177 @@
-!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GRAY - Siêu Xe Giá Bình Dân</title>
-    
+    <title>GRAY - Siêu Xe Bình Dân</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
     <style>
-        :root {
-            --bg-main: #0a0a0a;
-            --bg-panel: #1a1a1a;
-            --text-white: #ffffff;
-            --text-gold: #d4af37;
+        :root { 
+            --bg-main: #0a0a0a; 
+            --bg-panel: #1a1a1a; 
+            --text-white: #ffffff; 
+            --text-gold: #d4af37; 
         }
 
         body { 
             background-color: var(--bg-main); 
             color: var(--text-white); 
             font-family: 'Arial', sans-serif; 
-            margin: 0; padding: 0; 
-            display: flex; flex-direction: column;
-            height: 100vh; overflow: hidden;
+            margin: 0; 
+            display: flex; 
+            flex-direction: column; 
+            height: 100vh; 
+            overflow: hidden; 
         }
 
-        .header { text-align: center; padding: 10px 0; }
-        .header h1 { color: var(--text-gold); margin: 0; font-size: 26px; letter-spacing: 2px;}
-        .header p { color: var(--text-white); margin: 5px 0 0 0; font-size: 11px; font-weight: bold;}
+        .header { 
+            text-align: center; 
+            padding: 10px 0; 
+        }
 
-        .main-frame { display: flex; flex-grow: 1; padding: 10px 15px 15px 15px; gap: 15px; }
-        .map-container { flex-grow: 1; border-radius: 10px; overflow: hidden; border: 1px solid #333; }
-        #map { height: 100%; width: 100%; }
+        .header h1 { 
+            color: var(--text-gold); 
+            margin: 0; 
+            font-size: 24px; 
+            letter-spacing: 2px;
+        }
+
+        .main-frame { 
+            display: flex; 
+            flex-grow: 1; 
+            padding: 10px 15px; 
+            gap: 15px; 
+        }
+
+        .map-container { 
+            flex-grow: 1; 
+            border-radius: 10px; 
+            overflow: hidden; 
+            border: 1px solid #333; 
+        }
+
+        #map { 
+            height: 100%; 
+            width: 100%; 
+        }
 
         .right-panel { 
-            width: 400px; background-color: var(--bg-panel); 
-            padding: 20px; border-radius: 10px; overflow-y: auto;
+            width: 380px; 
+            background-color: var(--bg-panel); 
+            padding: 20px; 
+            border-radius: 10px; 
+            overflow-y: auto; 
         }
 
-        .section-title { color: var(--text-gold); font-size: 14px; font-weight: bold; text-align: center; margin: 15px 0 5px 0; }
-        .form-group { margin-bottom: 15px; position: relative;}
-        label { display: block; font-size: 12px; margin-bottom: 5px; }
-        
+        .section-title { 
+            color: var(--text-gold); 
+            font-size: 13px; 
+            font-weight: bold; 
+            text-align: center; 
+            margin: 15px 0 10px 0; 
+            border-bottom: 1px solid #333; 
+            padding-bottom: 5px;
+        }
+
+        .form-group { 
+            margin-bottom: 12px; 
+            position: relative;
+        }
+
+        label { 
+            display: block; 
+            font-size: 11px; 
+            margin-bottom: 5px; 
+        }
+
         input[type="text"], select { 
-            width: 100%; padding: 10px; background-color: var(--bg-main); 
-            border: 1px solid #333; color: var(--text-white); border-radius: 4px; outline: none;
+            width: 100%; 
+            padding: 8px; 
+            background-color: var(--bg-main); 
+            border: 1px solid #333; 
+            color: var(--text-white); 
+            border-radius: 4px; 
+            outline: none; 
+            font-size: 12px;
+            box-sizing: border-box;
         }
-        
-        input[type="range"] { width: 100%; accent-color: var(--text-gold); cursor: pointer; }
 
-        .suggest-box {
-            position: absolute; width: 100%; background-color: #222; 
-            border: 1px solid var(--text-gold); max-height: 150px; overflow-y: auto; z-index: 2000; display: none;
+        input[type="range"] { 
+            width: 100%; 
+            accent-color: var(--text-gold); 
+            cursor: pointer; 
         }
-        .suggest-item { padding: 8px 10px; font-size: 12px; cursor: pointer; border-bottom: 1px solid #333; }
-        .suggest-item:hover { background-color: var(--text-gold); color: #000; }
+
+        .suggest-box { 
+            position: absolute; 
+            width: 100%; 
+            background-color: #222; 
+            border: 1px solid var(--text-gold); 
+            max-height: 120px; 
+            overflow-y: auto; 
+            z-index: 2000; 
+            display: none; 
+            box-sizing: border-box;
+        }
+
+        .suggest-item { 
+            padding: 6px 10px; 
+            font-size: 11px; 
+            cursor: pointer; 
+            border-bottom: 1px solid #333; 
+        }
+
+        .suggest-item:hover { 
+            background-color: var(--text-gold); 
+            color: #000; 
+        }
 
         button { 
-            width: 100%; padding: 12px; border: none; font-weight: bold; 
-            cursor: pointer; border-radius: 4px; transition: 0.3s; 
+            width: 100%; 
+            padding: 10px; 
+            border: none; 
+            font-weight: bold; 
+            cursor: pointer; 
+            border-radius: 4px; 
+            transition: 0.3s; 
+            margin-top: 10px;
         }
-        .btn-find { background-color: var(--text-gold); color: black; margin-top: 15px; }
-        .btn-calc { background-color: #333333; color: var(--text-gold); margin-top: 10px; }
 
-        .status { text-align: center; font-size: 12px; color: #00ff00; margin: 10px 0; }
-        .price { text-align: center; font-size: 18px; font-weight: bold; color: var(--text-gold); margin: 15px 0; }
+        .btn-find { 
+            background-color: var(--text-gold); 
+            color: black; 
+        }
+
+        .btn-calc { 
+            background-color: #333; 
+            color: var(--text-gold); 
+            border: 1px solid #444; 
+        }
+
+        .price { 
+            text-align: center; 
+            font-size: 18px; 
+            font-weight: bold; 
+            color: var(--text-gold); 
+            margin: 15px 0; 
+            padding: 10px; 
+            border: 1px dashed var(--text-gold); 
+            border-radius: 5px;
+        }
+
+        .status { 
+            font-size: 11px; 
+            text-align: center; 
+            color: #888; 
+            min-height: 15px;
+        }
     </style>
 </head>
 <body>
 
     <div class="header">
         <h1>G R A Y</h1>
-        <p>GO SMART • GO GRAY (BÌNH DÂN VERSION)</p>
+        <p style="margin:0; font-size: 10px; font-weight: bold;">FUZZY LOGIC SMART PRICING</p>
     </div>
 
     <div class="main-frame">
@@ -80,126 +180,151 @@
         </div>
 
         <div class="right-panel">
-            <div class="section-title">✦ ĐỊA ĐIỂM ĐÓN TRẢ ✦</div>
+            <div class="section-title">✦ LỘ TRÌNH ✦</div>
+            
             <div class="form-group">
                 <label>Điểm đón:</label>
-                <input type="text" id="input_don" placeholder="Gõ địa chỉ đón..." onkeyup="onSearch('input_don', 'suggest_don', true)">
-                <div id="suggest_don" class="suggest-box"></div>
-            </div>
-            <div class="form-group">
-                <label>Điểm đến:</label>
-                <input type="text" id="input_den" placeholder="Gõ địa chỉ đến..." onkeyup="onSearch('input_den', 'suggest_den', false)">
-                <div id="suggest_den" class="suggest-box"></div>
+                <input type="text" id="in_don" placeholder="Nhập địa chỉ..." onkeyup="onSearch('in_don', 's_don', true)">
+                <div id="s_don" class="suggest-box"></div>
             </div>
 
             <div class="form-group">
-                <label>HẠNG XE</label>
-                <select id="combo_xe">
-                    <option value="Rolls-Royce Phantom">Rolls-Royce Phantom</option>
-                    <option value="Mercedes-Maybach S680">Mercedes-Maybach S680</option>
-                    <option value="Bentley Mulsanne">Bentley Mulsanne</option>
-                </select>
+                <label>Điểm đến:</label>
+                <input type="text" id="in_den" placeholder="Nhập địa chỉ..." onkeyup="onSearch('in_den', 's_den', false)">
+                <div id="s_den" class="suggest-box"></div>
             </div>
+
+            <select id="c_xe">
+                <option value="Phantom">Rolls-Royce Phantom</option>
+                <option value="S680">Mercedes-Maybach S680</option>
+                <option value="Mulsanne">Bentley Mulsanne</option>
+            </select>
 
             <button class="btn-find" onclick="searchAndRoute()">TÌM ĐƯỜNG THỰC TẾ</button>
 
-            <div class="section-title" style="margin-top: 25px;">✦ ĐIỀU KIỆN VẬN HÀNH ✦</div>
+            <div class="section-title">✦ ĐIỀU KIỆN VẬN HÀNH ✦</div>
+
             <div class="form-group">
-                <label>Kẹt xe (0-10): <span id="val_ketxe">5</span></label>
-                <input type="range" id="sld_ketxe" min="0" max="10" value="5" oninput="document.getElementById('val_ketxe').innerText=this.value">
-            </div>
-            <div class="form-group">
-                <label>Thời tiết (0-10): <span id="val_thoitiet">2</span></label>
-                <input type="range" id="sld_thoitiet" min="0" max="10" value="2" oninput="document.getElementById('val_thoitiet').innerText=this.value">
-            </div>
-            <div class="form-group">
-                <label>Độ mệt mỏi tài xế (0-10): <span id="val_metmoi">0</span></label>
-                <input type="range" id="sld_metmoi" min="0" max="10" value="0" oninput="document.getElementById('val_metmoi').innerText=this.value">
+                <label>Mật độ kẹt xe (0-10): <span id="v_ketxe">5</span></label>
+                <input type="range" id="s_ketxe" min="0" max="10" value="5" oninput="document.getElementById('v_ketxe').innerText=this.value">
             </div>
 
-            <div class="status" id="lbl_info">Trạng thái: Sẵn sàng</div>
+            <div class="form-group">
+                <label>Thời tiết (0:Đẹp -> 10:Bão): <span id="v_thoitiet">2</span></label>
+                <input type="range" id="s_thoitiet" min="0" max="10" value="2" oninput="document.getElementById('v_thoitiet').innerText=this.value">
+            </div>
+
+            <div class="form-group">
+                <label>Độ mệt mỏi tài xế (0-10): <span id="v_metmoi">0</span></label>
+                <input type="range" id="s_metmoi" min="0" max="10" value="0" oninput="document.getElementById('v_metmoi').innerText=this.value">
+            </div>
+
             <div class="price" id="lbl_price">GIÁ DỰ KIẾN: 0 VNĐ</div>
 
-            <button class="btn-calc" onclick="calculateFare()">XÁC NHẬN & TÍNH PHÍ</button>
+            <button class="btn-calc" onclick="calculateFuzzyFare()">XÁC NHẬN & TÍNH PHÍ</button>
+            
+            <div class="status" id="lbl_info">Hệ thống sẵn sàng</div>
         </div>
     </div>
 
     <script>
-        let distance_km = 0;
-        let coord_don = null;
-        let coord_den = null;
-        let routeLayer = null;
-        let markerDon = null;
-        let markerDen = null;
-
+        let dist_km = 0, c_don = null, c_den = null, rLayer = null, mDon = null, mDen = null;
+        
         var map = L.map('map').setView([10.7769, 106.7009], 13);
+        
         L.tileLayer('https://mt0.google.com/vt/lyrs=m&hl=en&x={x}&y={y}&z={z}&s=Ga').addTo(map);
 
-        let debounceTimer;
-        function onSearch(inputId, suggestId, isDon) {
-            clearTimeout(debounceTimer);
-            let text = document.getElementById(inputId).value.trim();
-            let suggestBox = document.getElementById(suggestId);
-            if(text.length < 2) { suggestBox.style.display = 'none'; return; }
+        let dTimer;
+        function onSearch(id, sid, isD) {
+            clearTimeout(dTimer);
+            let t = document.getElementById(id).value;
+            let b = document.getElementById(sid);
+            
+            if(t.length < 2) { 
+                b.style.display = 'none'; 
+                return; 
+            }
 
-            debounceTimer = setTimeout(() => {
-                fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(text)}&format=json&limit=5&countrycodes=vn`)
-                .then(res => res.json())
-                .then(data => {
-                    suggestBox.innerHTML = "";
-                    data.forEach(item => {
-                        let div = document.createElement('div');
-                        div.className = "suggest-item";
-                        div.innerText = item.display_name;
-                        div.onclick = () => {
-                            document.getElementById(inputId).value = item.display_name;
-                            suggestBox.style.display = 'none';
-                            if(isDon) coord_don = [parseFloat(item.lat), parseFloat(item.lon)];
-                            else coord_den = [parseFloat(item.lat), parseFloat(item.lon)];
+            dTimer = setTimeout(() => {
+                fetch(`https://nominatim.openstreetmap.org/search?q=${t}&format=json&limit=3&countrycodes=vn`)
+                .then(r => r.json()).then(data => {
+                    b.innerHTML = "";
+                    data.forEach(i => {
+                        let d = document.createElement('div'); 
+                        d.className="suggest-item"; 
+                        d.innerText=i.display_name;
+                        d.onclick = () => { 
+                            document.getElementById(id).value=i.display_name; 
+                            b.style.display='none'; 
+                            if(isD) c_don=[i.lat,i.lon]; 
+                            else c_den=[i.lat,i.lon]; 
                         };
-                        suggestBox.appendChild(div);
+                        b.appendChild(d);
                     });
-                    suggestBox.style.display = 'block';
+                    b.style.display='block';
                 });
-            }, 1000);
+            }, 800);
         }
 
         function searchAndRoute() {
-            if(!coord_don || !coord_den) return alert("Vui lòng chọn địa điểm từ gợi ý!");
-            if(routeLayer) map.removeLayer(routeLayer);
+            if(!c_don || !c_den) return alert("Vui lòng chọn địa điểm từ gợi ý!");
             
-            fetch(`https://router.project-osrm.org/route/v1/driving/${coord_don[1]},${coord_don[0]};${coord_den[1]},${coord_den[0]}?overview=full&geometries=geojson`)
-            .then(res => res.json())
-            .then(data => {
-                if(data.code === 'Ok') {
-                    distance_km = data.routes[0].distance / 1000;
-                    routeLayer = L.geoJSON(data.routes[0].geometry, {style: {color: '#d4af37', weight: 5}}).addTo(map);
-                    if(markerDon) map.removeLayer(markerDon);
-                    if(markerDen) map.removeLayer(markerDen);
-                    markerDon = L.marker(coord_don).addTo(map);
-                    markerDen = L.marker(coord_den).addTo(map);
-                    map.fitBounds(routeLayer.getBounds());
-                    document.getElementById('lbl_info').innerText = `Quãng đường: ${distance_km.toFixed(2)} km`;
-                    calculateFare();
-                }
+            fetch(`https://router.project-osrm.org/route/v1/driving/${c_don[1]},${c_don[0]};${c_den[1]},${c_den[0]}?overview=full&geometries=geojson`)
+            .then(r => r.json()).then(data => {
+                dist_km = data.routes[0].distance / 1000;
+                
+                if(rLayer) map.removeLayer(rLayer);
+                if(mDon) map.removeLayer(mDon);
+                if(mDen) map.removeLayer(mDen);
+                
+                rLayer = L.geoJSON(data.routes[0].geometry, {style:{color:'#d4af37',weight:5}}).addTo(map);
+                mDon = L.marker(c_don).addTo(map);
+                mDen = L.marker(c_den).addTo(map);
+
+                map.fitBounds(rLayer.getBounds(), {padding: [30, 30]});
+                
+                document.getElementById('lbl_info').innerText = `Quãng đường: ${dist_km.toFixed(2)} km`;
+                calculateFuzzyFare();
             });
         }
 
-        function calculateFare() {
-            if(distance_km === 0) return;
-            let carType = document.getElementById('combo_xe').value;
-            
-            // Cấu hình giá bình dân 
-            let basePrices = {"Rolls-Royce Phantom": 25000, "Mercedes-Maybach S680": 15000, "Bentley Mulsanne": 20000};
-            let baseFare = basePrices[carType] || 15000;
-            let distanceFare = distance_km * 12000; // 12k/km 
-            
-            let trafficMulti = 1 + (document.getElementById('sld_ketxe').value * 0.02); 
-            let weatherMulti = 1 + (document.getElementById('sld_thoitiet').value * 0.01);
-            let fatigueMulti = 1 + (document.getElementById('sld_metmoi').value * 0.01);
+        function trimf(x, a, b, c) {
+            return Math.max(0, Math.min((x - a) / (b - a), (c - x) / (c - b)));
+        }
 
-            let total = (baseFare + distanceFare) * trafficMulti * weatherMulti * fatigueMulti;
-            document.getElementById('lbl_price').innerText = `GIÁ BÌNH DÂN: ${Math.round(total).toLocaleString('vi-VN')} VNĐ`;
+        function calculateFuzzyFare() {
+            if(dist_km === 0) return;
+            
+            let x_ketxe = parseInt(document.getElementById('s_ketxe').value);
+            let x_thoitiet = parseInt(document.getElementById('s_thoitiet').value);
+            let x_metmoi = parseInt(document.getElementById('s_metmoi').value);
+
+            let k_low = trimf(x_ketxe, -1, 0, 5);
+            let k_high = trimf(x_ketxe, 5, 10, 11);
+
+            let w_clear = trimf(x_thoitiet, -1, 0, 5);
+            let w_storm = trimf(x_thoitiet, 4, 10, 11);
+
+            let m_low = trimf(x_metmoi, -1, 0, 5);
+            let m_high = trimf(x_metmoi, 5, 10, 11);
+
+            let r_bonus_high = Math.max(k_high, w_storm); 
+            let r_bonus_low = Math.min(k_low, w_clear);
+
+            let num_b = (r_bonus_low * 0) + (r_bonus_high * 0.3);
+            let den_b = r_bonus_low + r_bonus_high + 0.001;
+            let b_factor = num_b / den_b;
+
+            let num_r = (m_low * 5) + (m_high * 2);
+            let den_r = m_low + m_high + 0.001;
+            let rating = num_r / den_r;
+
+            let base = {"Phantom":25000, "S680":15000, "Mulsanne":20000}[document.getElementById('c_xe').value];
+            let cost = base + (dist_km * 12000);
+            let final = cost * (1 + b_factor);
+
+            document.getElementById('lbl_price').innerText = `GIÁ DỰ KIẾN: ${Math.round(final).toLocaleString('vi-VN')} VNĐ`;
+            document.getElementById('lbl_info').innerText = `Phụ phí AI: +${(b_factor*100).toFixed(1)}% | Tài xế: ${rating.toFixed(1)} ⭐`;
         }
     </script>
 </body>
